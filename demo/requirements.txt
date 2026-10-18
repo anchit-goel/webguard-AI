@@ -1,0 +1,2 @@
+# Only needed for generating HTTPS lab/test certificates.
+cryptography==50.0.2

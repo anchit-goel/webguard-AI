@@ -1,0 +1,6 @@
+beautifulsoup4
+cryptography==50.0.2
+fastapi
+playwright==1.64.0
+requests
+uvicorn[standard]

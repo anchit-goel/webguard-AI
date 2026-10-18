@@ -1,0 +1,655 @@
+{
+    "target": "http://127.0.0.1:3001",
+    "nmap_scan": {
+        "target": "127.0.0.1",
+        "status": "completed",
+        "hosts": [
+            {
+                "addresses": [
+                    {
+                        "address": "127.0.0.1",
+                        "type": "ipv4"
+                    }
+                ],
+                "status": "up",
+                "ports": [
+                    {
+                        "port": 3001,
+                        "protocol": "tcp",
+                        "state": "open",
+                        "service": "nessus",
+                        "service_method": "table",
+                        "product": null,
+                        "version": null
+                    }
+                ]
+            }
+        ],
+        "error": null
+    },
+    "http_analysis": {
+        "status": "success",
+        "target": "http://127.0.0.1:3001",
+        "final_url": "http://127.0.0.1:3001/",
+        "status_code": 200,
+        "checks": {
+            "Content-Security-Policy": {
+                "status": "missing",
+                "value": null
+            },
+            "X-Frame-Options": {
+                "status": "missing",
+                "value": null
+            },
+            "X-Content-Type-Options": {
+                "status": "missing",
+                "value": null
+            },
+            "Referrer-Policy": {
+                "status": "missing",
+                "value": null
+            },
+            "HTTPS": {
+                "status": "not_used",
+                "final_url": "http://127.0.0.1:3001/"
+            },
+            "Strict-Transport-Security": {
+                "status": "not_applicable_to_http_response",
+                "value": null
+            },
+            "Server": {
+                "status": "present",
+                "value": "BaseHTTP/0.6 Python/3.13.3"
+            },
+            "CORS": {
+                "status": "not_present_on_response",
+                "access_control_allow_origin": null,
+                "access_control_allow_credentials": null
+            },
+            "HTTP methods": {
+                "status": "checked",
+                "options_status": 501,
+                "allow_header": null,
+                "access_control_allow_methods": null
+            }
+        },
+        "cookies": [],
+        "findings": [
+            {
+                "type": "MISSING_SECURITY_HEADER",
+                "name": "Content-Security-Policy",
+                "severity": "MEDIUM",
+                "confidence": 0.95,
+                "endpoint": "http://127.0.0.1:3001/",
+                "evidence": "Content-Security-Policy header is missing",
+                "description": "The inspected response does not include Content-Security-Policy.",
+                "recommendation": "Configure a Content Security Policy suitable for the application.",
+                "status": "potential"
+            },
+            {
+                "type": "MISSING_SECURITY_HEADER",
+                "name": "X-Frame-Options",
+                "severity": "MEDIUM",
+                "confidence": 0.95,
+                "endpoint": "http://127.0.0.1:3001/",
+                "evidence": "X-Frame-Options header is missing",
+                "description": "The inspected response does not include X-Frame-Options.",
+                "recommendation": "Configure DENY or SAMEORIGIN where appropriate, or use a suitable CSP frame-ancestors policy.",
+                "status": "potential"
+            },
+            {
+                "type": "MISSING_SECURITY_HEADER",
+                "name": "X-Content-Type-Options",
+                "severity": "LOW",
+                "confidence": 0.95,
+                "endpoint": "http://127.0.0.1:3001/",
+                "evidence": "X-Content-Type-Options header is missing",
+                "description": "The inspected response does not include X-Content-Type-Options.",
+                "recommendation": "Set X-Content-Type-Options to nosniff.",
+                "status": "potential"
+            },
+            {
+                "type": "MISSING_SECURITY_HEADER",
+                "name": "Referrer-Policy",
+                "severity": "LOW",
+                "confidence": 0.95,
+                "endpoint": "http://127.0.0.1:3001/",
+                "evidence": "Referrer-Policy header is missing",
+                "description": "The inspected response does not include Referrer-Policy.",
+                "recommendation": "Configure an appropriate Referrer-Policy.",
+                "status": "potential"
+            },
+            {
+                "type": "SERVER_HEADER_DISCLOSURE",
+                "name": "Possible server version disclosure",
+                "severity": "LOW",
+                "confidence": 0.65,
+                "endpoint": "http://127.0.0.1:3001/",
+                "evidence": "Server: BaseHTTP/0.6 Python/3.13.3",
+                "description": "The Server header contains digits that may indicate version information. This requires manual review.",
+                "recommendation": "Review whether server product and version details need to be exposed.",
+                "status": "potential"
+            }
+        ],
+        "error": null
+    },
+    "tls_analysis": {
+        "status": "not_configured",
+        "target": "https://127.0.0.1:3001",
+        "error": "The target did not complete a TLS handshake. It may be serving HTTP instead of HTTPS."
+    },
+    "endpoint_discovery": {
+        "status": "success",
+        "target": "http://127.0.0.1:3001",
+        "pages_visited": 5,
+        "endpoints_found": 5,
+        "scripts_found": 0,
+        "route_candidates_found": 0,
+        "route_candidates": [],
+        "js_parameter_candidates": [],
+        "endpoints": [
+            {
+                "url": "http://127.0.0.1:3001",
+                "method": "GET",
+                "status_code": 200,
+                "content_type": "text/html; charset=utf-8",
+                "response_size": 1018,
+                "parameters": {}
+            },
+            {
+                "url": "http://127.0.0.1:3001/cookies/weak",
+                "method": "GET",
+                "status_code": 200,
+                "content_type": "text/html; charset=utf-8",
+                "response_size": 180,
+                "parameters": {}
+            },
+            {
+                "url": "http://127.0.0.1:3001/cookies/secure",
+                "method": "GET",
+                "status_code": 200,
+                "content_type": "text/html; charset=utf-8",
+                "response_size": 254,
+                "parameters": {}
+            },
+            {
+                "url": "http://127.0.0.1:3001/sql",
+                "method": "GET",
+                "status_code": 200,
+                "content_type": "text/html; charset=utf-8",
+                "response_size": 660,
+                "parameters": {}
+            },
+            {
+                "url": "http://127.0.0.1:3001/",
+                "method": "GET",
+                "status_code": 200,
+                "content_type": "text/html; charset=utf-8",
+                "response_size": 1018,
+                "parameters": {}
+            }
+        ]
+    },
+    "route_verification": {
+        "status": "success",
+        "candidate_count": 0,
+        "checked": 0,
+        "results": []
+    },
+    "parameter_discovery": {
+        "status": "success",
+        "parameters_found": 4,
+        "parameters": [
+            {
+                "url": "http://127.0.0.1:3001/unsafe",
+                "parameter": "q",
+                "source": "html_form",
+                "method": "GET"
+            },
+            {
+                "url": "http://127.0.0.1:3001/safe",
+                "parameter": "q",
+                "source": "html_form",
+                "method": "GET"
+            },
+            {
+                "url": "http://127.0.0.1:3001/sql/unsafe",
+                "parameter": "q",
+                "source": "html_form",
+                "method": "GET"
+            },
+            {
+                "url": "http://127.0.0.1:3001/sql/safe",
+                "parameter": "q",
+                "source": "html_form",
+                "method": "GET"
+            }
+        ]
+    },
+    "input_selection": {
+        "selected_inputs": [
+            {
+                "url": "http://127.0.0.1:3001/unsafe",
+                "parameter": "q",
+                "source": "html_form",
+                "method": "GET"
+            },
+            {
+                "url": "http://127.0.0.1:3001/safe",
+                "parameter": "q",
+                "source": "html_form",
+                "method": "GET"
+            },
+            {
+                "url": "http://127.0.0.1:3001/sql/unsafe",
+                "parameter": "q",
+                "source": "html_form",
+                "method": "GET"
+            },
+            {
+                "url": "http://127.0.0.1:3001/sql/safe",
+                "parameter": "q",
+                "source": "html_form",
+                "method": "GET"
+            }
+        ],
+        "skipped_inputs": []
+    },
+    "sqli_analysis": {
+        "status": "success",
+        "inputs_attempted": 4,
+        "results": [
+            {
+                "status": "success",
+                "target": "http://127.0.0.1:3001/unsafe",
+                "parameter": "q",
+                "tested": true,
+                "findings": [],
+                "observations": [
+                    {
+                        "name": "response_comparison",
+                        "status": "different",
+                        "description": "A response difference is an indicator for review, not proof of SQL injection."
+                    },
+                    {
+                        "name": "database_error_indicators",
+                        "matched": []
+                    }
+                ],
+                "error": null,
+                "baseline": {
+                    "status_code": 200,
+                    "content_type": "text/html; charset=utf-8",
+                    "response_size": 61
+                },
+                "probe": {
+                    "status_code": 200,
+                    "content_type": "text/html; charset=utf-8",
+                    "response_size": 62
+                }
+            },
+            {
+                "status": "success",
+                "target": "http://127.0.0.1:3001/safe",
+                "parameter": "q",
+                "tested": true,
+                "findings": [],
+                "observations": [
+                    {
+                        "name": "response_comparison",
+                        "status": "different",
+                        "description": "A response difference is an indicator for review, not proof of SQL injection."
+                    },
+                    {
+                        "name": "database_error_indicators",
+                        "matched": []
+                    }
+                ],
+                "error": null,
+                "baseline": {
+                    "status_code": 200,
+                    "content_type": "text/html; charset=utf-8",
+                    "response_size": 61
+                },
+                "probe": {
+                    "status_code": 200,
+                    "content_type": "text/html; charset=utf-8",
+                    "response_size": 67
+                }
+            },
+            {
+                "status": "success",
+                "target": "http://127.0.0.1:3001/sql/unsafe",
+                "parameter": "q",
+                "tested": true,
+                "findings": [
+                    {
+                        "type": "SQL_INJECTION_INDICATOR",
+                        "name": "Possible database error disclosure",
+                        "severity": "MEDIUM",
+                        "confidence": 0.6,
+                        "endpoint": "/sql/unsafe",
+                        "parameter": "q",
+                        "evidence": {
+                            "matched_indicators": [
+                                "sqlite_error"
+                            ],
+                            "probe_status": 500
+                        },
+                        "description": "The probe response contains text resembling a database error. This may be an error-disclosure issue and requires manual verification.",
+                        "recommendation": "Review server-side input handling and parameterized database queries. Verify the behavior in the authorized test environment.",
+                        "status": "potential"
+                    }
+                ],
+                "observations": [
+                    {
+                        "name": "server_error_response",
+                        "status": "needs_review",
+                        "content_type": "application/json; charset=utf-8",
+                        "response_preview": "{\"error\": \"SQLITE_ERROR\", \"message\": \"unrecognized token: \\\"'webguardtest''\\\"\"}",
+                        "description": "A server error occurred. Review this preview and application logs before attributing the cause."
+                    },
+                    {
+                        "name": "response_comparison",
+                        "status": "different",
+                        "description": "A response difference is an indicator for review, not proof of SQL injection."
+                    },
+                    {
+                        "name": "database_error_indicators",
+                        "matched": [
+                            "sqlite_error"
+                        ]
+                    }
+                ],
+                "error": null,
+                "baseline": {
+                    "status_code": 200,
+                    "content_type": "application/json; charset=utf-8",
+                    "response_size": 30
+                },
+                "probe": {
+                    "status_code": 500,
+                    "content_type": "application/json; charset=utf-8",
+                    "response_size": 79
+                }
+            },
+            {
+                "status": "success",
+                "target": "http://127.0.0.1:3001/sql/safe",
+                "parameter": "q",
+                "tested": true,
+                "findings": [],
+                "observations": [
+                    {
+                        "name": "response_comparison",
+                        "status": "different",
+                        "description": "A response difference is an indicator for review, not proof of SQL injection."
+                    },
+                    {
+                        "name": "database_error_indicators",
+                        "matched": []
+                    }
+                ],
+                "error": null,
+                "baseline": {
+                    "status_code": 200,
+                    "content_type": "application/json; charset=utf-8",
+                    "response_size": 30
+                },
+                "probe": {
+                    "status_code": 200,
+                    "content_type": "application/json; charset=utf-8",
+                    "response_size": 16
+                }
+            }
+        ],
+        "findings": [
+            {
+                "type": "SQL_INJECTION_INDICATOR",
+                "name": "Possible database error disclosure",
+                "severity": "MEDIUM",
+                "confidence": 0.6,
+                "endpoint": "/sql/unsafe",
+                "parameter": "q",
+                "evidence": {
+                    "matched_indicators": [
+                        "sqlite_error"
+                    ],
+                    "probe_status": 500
+                },
+                "description": "The probe response contains text resembling a database error. This may be an error-disclosure issue and requires manual verification.",
+                "recommendation": "Review server-side input handling and parameterized database queries. Verify the behavior in the authorized test environment.",
+                "status": "potential"
+            }
+        ]
+    },
+    "xss_analysis": {
+        "status": "success",
+        "inputs_attempted": 4,
+        "results": [
+            {
+                "status": "success",
+                "target": "http://127.0.0.1:3001/unsafe",
+                "parameter": "q",
+                "tested": true,
+                "reflected": true,
+                "reflection_context": "html_element_injection",
+                "findings": [
+                    {
+                        "type": "HTML_INJECTION_INDICATOR",
+                        "name": "Unescaped HTML reflection; review for XSS",
+                        "severity": "MEDIUM",
+                        "confidence": 0.5,
+                        "endpoint": "/unsafe",
+                        "parameter": "q",
+                        "evidence": "<!doctype html><html><body>Search: <wg-probe data-token=\"WGXSSe1eb13f27ca24c27b32e1531f0bd893a\"></wg-probe></body></html>",
+                        "description": "A harmless supplied HTML element was recognized in the HTML response. This suggests HTML injection; JavaScript execution and XSS are not confirmed.",
+                        "recommendation": "Review the reflection context and verify that input is safely encoded. Perform browser-based verification only against the authorized local test application.",
+                        "status": "potential"
+                    }
+                ],
+                "error": null,
+                "http_status": 200,
+                "content_type": "text/html; charset=utf-8",
+                "response_size": 86,
+                "marker_reflected": true,
+                "test_url": "http://127.0.0.1:3001/unsafe?q=WGXSSe1eb13f27ca24c27b32e1531f0bd893a",
+                "context_probe": {
+                    "url": "http://127.0.0.1:3001/unsafe?q=%3Cwg-probe+data-token%3D%22WGXSSe1eb13f27ca24c27b32e1531f0bd893a%22%3E%3C%2Fwg-probe%3E",
+                    "status_code": 200,
+                    "content_type": "text/html; charset=utf-8"
+                }
+            },
+            {
+                "status": "success",
+                "target": "http://127.0.0.1:3001/safe",
+                "parameter": "q",
+                "tested": true,
+                "reflected": true,
+                "reflection_context": "no_html_element_detected",
+                "findings": [],
+                "error": null,
+                "http_status": 200,
+                "content_type": "text/html; charset=utf-8",
+                "response_size": 86,
+                "marker_reflected": true,
+                "test_url": "http://127.0.0.1:3001/safe?q=WGXSSa9f8d4b9052348f0b133c503e160164e",
+                "context_probe": {
+                    "url": "http://127.0.0.1:3001/safe?q=%3Cwg-probe+data-token%3D%22WGXSSa9f8d4b9052348f0b133c503e160164e%22%3E%3C%2Fwg-probe%3E",
+                    "status_code": 200,
+                    "content_type": "text/html; charset=utf-8"
+                }
+            },
+            {
+                "status": "success",
+                "target": "http://127.0.0.1:3001/sql/unsafe",
+                "parameter": "q",
+                "tested": true,
+                "reflected": false,
+                "reflection_context": "not_reflected",
+                "findings": [],
+                "error": null,
+                "http_status": 200,
+                "content_type": "application/json; charset=utf-8",
+                "response_size": 16,
+                "marker_reflected": false,
+                "test_url": "http://127.0.0.1:3001/sql/unsafe?q=WGXSS09ee63bff4734344a628404e98ef30cb"
+            },
+            {
+                "status": "success",
+                "target": "http://127.0.0.1:3001/sql/safe",
+                "parameter": "q",
+                "tested": true,
+                "reflected": false,
+                "reflection_context": "not_reflected",
+                "findings": [],
+                "error": null,
+                "http_status": 200,
+                "content_type": "application/json; charset=utf-8",
+                "response_size": 16,
+                "marker_reflected": false,
+                "test_url": "http://127.0.0.1:3001/sql/safe?q=WGXSS6fa86431d7d6432d96f14651b1d09d79"
+            }
+        ],
+        "findings": [
+            {
+                "type": "HTML_INJECTION_INDICATOR",
+                "name": "Unescaped HTML reflection; review for XSS",
+                "severity": "MEDIUM",
+                "confidence": 0.5,
+                "endpoint": "/unsafe",
+                "parameter": "q",
+                "evidence": "<!doctype html><html><body>Search: <wg-probe data-token=\"WGXSSe1eb13f27ca24c27b32e1531f0bd893a\"></wg-probe></body></html>",
+                "description": "A harmless supplied HTML element was recognized in the HTML response. This suggests HTML injection; JavaScript execution and XSS are not confirmed.",
+                "recommendation": "Review the reflection context and verify that input is safely encoded. Perform browser-based verification only against the authorized local test application.",
+                "status": "potential"
+            }
+        ]
+    },
+    "summary": {
+        "total_findings": 8,
+        "by_severity": {
+            "CRITICAL": 0,
+            "HIGH": 0,
+            "MEDIUM": 4,
+            "LOW": 3,
+            "INFO": 1
+        },
+        "by_status": {
+            "potential": 7,
+            "informational": 1
+        }
+    },
+    "total_findings": 8,
+    "findings": [
+        {
+            "type": "MISSING_SECURITY_HEADER",
+            "name": "Content-Security-Policy",
+            "severity": "MEDIUM",
+            "confidence": 0.95,
+            "endpoint": "http://127.0.0.1:3001/",
+            "parameter": null,
+            "evidence": "Content-Security-Policy header is missing",
+            "description": "The inspected response does not include Content-Security-Policy.",
+            "recommendation": "Configure a Content Security Policy suitable for the application.",
+            "status": "potential",
+            "finding_id": "409cd6456cec"
+        },
+        {
+            "type": "MISSING_SECURITY_HEADER",
+            "name": "X-Frame-Options",
+            "severity": "MEDIUM",
+            "confidence": 0.95,
+            "endpoint": "http://127.0.0.1:3001/",
+            "parameter": null,
+            "evidence": "X-Frame-Options header is missing",
+            "description": "The inspected response does not include X-Frame-Options.",
+            "recommendation": "Configure DENY or SAMEORIGIN where appropriate, or use a suitable CSP frame-ancestors policy.",
+            "status": "potential",
+            "finding_id": "e7fd9dc49ecf"
+        },
+        {
+            "type": "MISSING_SECURITY_HEADER",
+            "name": "X-Content-Type-Options",
+            "severity": "LOW",
+            "confidence": 0.95,
+            "endpoint": "http://127.0.0.1:3001/",
+            "parameter": null,
+            "evidence": "X-Content-Type-Options header is missing",
+            "description": "The inspected response does not include X-Content-Type-Options.",
+            "recommendation": "Set X-Content-Type-Options to nosniff.",
+            "status": "potential",
+            "finding_id": "63eaf74e3ae4"
+        },
+        {
+            "type": "MISSING_SECURITY_HEADER",
+            "name": "Referrer-Policy",
+            "severity": "LOW",
+            "confidence": 0.95,
+            "endpoint": "http://127.0.0.1:3001/",
+            "parameter": null,
+            "evidence": "Referrer-Policy header is missing",
+            "description": "The inspected response does not include Referrer-Policy.",
+            "recommendation": "Configure an appropriate Referrer-Policy.",
+            "status": "potential",
+            "finding_id": "6c48a34012ec"
+        },
+        {
+            "type": "SERVER_HEADER_DISCLOSURE",
+            "name": "Possible server version disclosure",
+            "severity": "LOW",
+            "confidence": 0.65,
+            "endpoint": "http://127.0.0.1:3001/",
+            "parameter": null,
+            "evidence": "Server: BaseHTTP/0.6 Python/3.13.3",
+            "description": "The Server header contains digits that may indicate version information. This requires manual review.",
+            "recommendation": "Review whether server product and version details need to be exposed.",
+            "status": "potential",
+            "finding_id": "2384fe711604"
+        },
+        {
+            "type": "SQL_INJECTION_INDICATOR",
+            "name": "Possible database error disclosure",
+            "severity": "MEDIUM",
+            "confidence": 0.6,
+            "endpoint": "/sql/unsafe",
+            "parameter": "q",
+            "evidence": {
+                "matched_indicators": [
+                    "sqlite_error"
+                ],
+                "probe_status": 500
+            },
+            "description": "The probe response contains text resembling a database error. This may be an error-disclosure issue and requires manual verification.",
+            "recommendation": "Review server-side input handling and parameterized database queries. Verify the behavior in the authorized test environment.",
+            "status": "potential",
+            "finding_id": "9342b7c25fb8"
+        },
+        {
+            "type": "HTML_INJECTION_INDICATOR",
+            "name": "Unescaped HTML reflection; review for XSS",
+            "severity": "MEDIUM",
+            "confidence": 0.5,
+            "endpoint": "/unsafe",
+            "parameter": "q",
+            "evidence": "<!doctype html><html><body>Search: <wg-probe data-token=\"WGXSSe1eb13f27ca24c27b32e1531f0bd893a\"></wg-probe></body></html>",
+            "description": "A harmless supplied HTML element was recognized in the HTML response. This suggests HTML injection; JavaScript execution and XSS are not confirmed.",
+            "recommendation": "Review the reflection context and verify that input is safely encoded. Perform browser-based verification only against the authorized local test application.",
+            "status": "potential",
+            "finding_id": "0fa214ccc54f"
+        },
+        {
+            "type": "HTTPS_NOT_CONFIGURED",
+            "name": "HTTPS not available on tested target",
+            "severity": "INFO",
+            "confidence": 0.95,
+            "endpoint": "https://127.0.0.1:3001",
+            "parameter": null,
+            "evidence": "The target did not complete a TLS handshake. It may be serving HTTP instead of HTTPS.",
+            "description": "The HTTPS connection did not complete a TLS handshake. The tested service may be HTTP-only.",
+            "recommendation": "Configure HTTPS if required for the deployment environment.",
+            "status": "informational",
+            "finding_id": "2433892bda56"
+        }
+    ]
+}
