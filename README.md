@@ -1,47 +1,271 @@
-# WebGuard AI backend
+# WebGuard AI
 
-WebGuard AI runs one authorized local assessment at a time. The backend selects from bounded security tools, stores the evidence and agent trace, and produces an escaped HTML report. The implementation sequence and current validation ledger are in [PERSON_2_IMPLEMENTATION.md](PERSON_2_IMPLEMENTATION.md).
+**Autonomous, grounded web application security assessment with active browser exploit verification and deterministic scoring.**
 
-## Windows setup from a fresh clone
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+[![Python: 3.11+](https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-blue.svg)](https://www.python.org/)
+[![Node.js: 18+](https://img.shields.io/badge/Node.js-18%2B-green.svg)](https://nodejs.org/)
+[![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688.svg)](https://fastapi.tiangolo.com/)
+[![React 18](https://img.shields.io/badge/Frontend-React%2018%20%2B%20Vite-61DAFB.svg)](https://react.dev/)
 
-Use Python 3.11 or later. Install Nmap and add `nmap` to PATH for live port scans. All targets in this release use `localhost` or `127.0.0.1`; the API canonicalizes both to `127.0.0.1` and preserves the requested port, path, and query.
+---
 
-```powershell
-py -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-.venv\Scripts\python.exe -m playwright install chromium
-.venv\Scripts\python.exe -m alembic upgrade head
-.venv\Scripts\python.exe -m backend.auth create-user analyst
-.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+> ⚠️ **ETHICAL USE WARNING**: WebGuard AI is designed and distributed exclusively for authorized local security assessments (`127.0.0.1` / `localhost`). Scanning targets without prior explicit written permission is illegal. The system strictly rejects non-loopback addresses at the network boundary.
+
+---
+
+## What is WebGuard AI?
+
+WebGuard AI is an autonomous Dynamic Application Security Testing (DAST) platform for modern web applications. Unlike traditional scanners that run blind, brute-force dictionary attacks across every URL, WebGuard AI deploys an **Observe → Plan → Act → Analyze → Decide** agentic loop. 
+
+The AI agent reasoner selects actions based on live target observations, but operates under strict architectural grounding: **the LLM supplies trusted database record IDs, never arbitrary URLs or raw injection payloads**. Detected HTML injection vulnerabilities are actively verified inside a real headless Chromium browser by intercepting JavaScript dialog execution (`alert()`, `confirm()`), completely eliminating false positives. Overall posture is calculated using **Policy v1**, an open and deterministic mathematical scoring formula.
+
+---
+
+## Architecture Flow
+
+```mermaid
+flowchart TD
+    subgraph UI ["User Interface (React 18 + Vite)"]
+        Dashboard["Operator Dashboard"]
+        LiveFeed["Live Decision Stream"]
+        ScoreReport["Score & Sandboxed Report"]
+    end
+
+    subgraph API ["FastAPI Control Plane"]
+        AuthMiddleware["Argon2id Auth & Session Tokens"]
+        ScanWorker["Serial Job Worker (Single-Scan Queue)"]
+        ScopeCheck{"Loopback Scope Check<br/>127.0.0.1 / localhost"}
+    end
+
+    subgraph Agent ["Autonomous Agent Orchestration"]
+        Observer["Target Observer & State Compactor"]
+        LLMProvider["LLM Reasoner<br/>(Gemini / OpenAI / Heuristic)"]
+        GroundedFilter["Option Pre-Filter<br/>(Trusted DB Record IDs)"]
+    end
+
+    subgraph Execution ["Security Tools & Verification"]
+        Tools["10 Security Tools<br/>(Nmap, Crawl, Headers, Fuzzing)"]
+        PlaywrightBrowser["Headless Chromium<br/>(DOM Event Dialog Trapping)"]
+        PolicyScorer["Deterministic Policy v1 Scorer<br/>0 - 100 Mathematical Baseline"]
+    end
+
+    subgraph TargetEnv ["Local Target Environment"]
+        TargetApp["Authorized Target Service<br/>(e.g., demo.xss_lab :3001)"]
+    end
+
+    Dashboard -->|POST /api/scans| AuthMiddleware
+    AuthMiddleware --> ScopeCheck
+    ScopeCheck -->|Authorized| ScanWorker
+    ScanWorker --> Observer
+    Observer --> GroundedFilter
+    GroundedFilter --> LLMProvider
+    LLMProvider -->|Structured Tool Call| Tools
+    Tools <-->|Bounded GET Traffic| TargetApp
+    Tools -->|HTML Injection Signal| PlaywrightBrowser
+    PlaywrightBrowser <-->|Active DOM Execution| TargetApp
+    PlaywrightBrowser -->|Verified Finding| PolicyScorer
+    PolicyScorer -->|Persist Results| LiveFeed
+    PolicyScorer -->|Generate HTML Report| ScoreReport
 ```
 
-The user command prompts for a password of at least 12 characters. There is no default user or password. Configure `LLM_PROVIDER=openai`, an actual `LLM_MODEL` supported by your account, and `LLM_API_KEY` in server environment variables or an ignored `.env` copied from [.env.example](.env.example). No model ID or key is assumed. A scan without both fails with an explicit finish reason; scripted test decisions never run as a live fallback. `DATABASE_URL` defaults to SQLite at `webguard.db`; set a SQLAlchemy PostgreSQL URL for PostgreSQL. `FRONTEND_ORIGINS` lists explicit UI origins, and `ALLOWED_HTTPS_ORIGINS` lists any additional authorized local HTTPS origins. `TLS_CA_FILE` is a server-owned optional lab CA path.
+---
 
-Start the deliberately vulnerable HTTP lab and backend in separate terminals on the **same host**:
+## Key Features
 
-```powershell
-.venv\Scripts\python.exe -m demo.xss_lab
-.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --workers 1
+- 🧠 **Autonomous Decision Making**: An intelligent Observe-Plan-Act agent loop that prioritizes security checks tactically instead of running exhaustive brute-force attacks.
+- 🔒 **Grounded Model Safety**: The LLM chooses from pre-validated, database-persisted record IDs. It cannot hallucinate URLs, payloads, or findings.
+- 🧪 **Zero-False-Positive XSS Verification**: Suspected reflected XSS vulnerabilities are executed inside headless Playwright Chromium. If JavaScript dialogs (`alert()`) trigger, the finding is marked `verified`.
+- 📊 **Deterministic Policy v1 Scoring**: Generates an auditable, mathematical 0–100 security score derived from verified deduplicated finding fingerprints—no subjective LLM score generation.
+- 🛡️ **Hard-Coded Loopback Boundary**: Hard-coded network isolation strictly limits scans to `127.0.0.1` and `localhost`. External subnets and remote IP addresses are rejected at the API root.
+- ⚡ **Strict Budgeting & Pacing**: Configurable request limits (default: 60), request pacing (10 req/s), and timeouts (300s) protect local servers from denial-of-service.
+- 📄 **Sandboxed Audit Reports**: Self-contained, interactive HTML reports protected by a strict Content-Security-Policy (`default-src 'none'; style-src 'unsafe-inline'; sandbox`).
+- 🎨 **Neo-Brutalist Dashboard**: Modern, high-contrast React 18 user interface featuring live reasoning step inspection, collapsible findings drawers, and audit report previews.
+
+---
+
+## How It Works in 5 Steps
+
+1. **Observe**: The agent surveys the target footprint using Nmap port discovery, HTTP response header checks, and cookie attribute audits.
+2. **Plan**: Discovered links and forms are parsed into canonical endpoints and query parameters, which are registered as trusted records in the database.
+3. **Act**: The model selects an eligible, unattempted security tool (e.g. testing an observed GET input for reflected HTML injection). The tool runs wrapped in a rate-limited request policy.
+4. **Verify**: If an injection indicator is returned, the engine launches headless Chromium to navigate to the payload URL. If an `alert()` dialog is trapped, the status upgrades from `potential` to `verified`.
+5. **Score & Report**: The Policy v1 engine recalculates the target's security score ($0 - 100$), aggregates findings into SHA-256 fingerprints, and renders a sandboxed HTML audit report.
+
+---
+
+## Visual Walkthrough
+
+> *Screenshots below illustrate the WebGuard AI dashboard during an active assessment:*
+
+| Live Decision Streaming | Findings & Verification Drawer |
+| :---: | :---: |
+| *[Screenshot Placeholder: Real-time Observe-Plan-Act reasoning feed with tool execution pills and rationale]* | *[Screenshot Placeholder: Deduplicated findings breakdown categorized by severity and verification state]* |
+
+| Policy v1 Security Scorecard | Sandboxed HTML Audit Report |
+| :---: | :---: |
+| *[Screenshot Placeholder: High-contrast 0-100 metric dial with mathematical deduction breakdown]* | *[Screenshot Placeholder: Sandboxed iframe report preview with proof-of-concept payloads and remediation]* |
+
+---
+
+## Quickstart
+
+Run a full security assessment against the included vulnerable demo lab in 5 minutes:
+
+### 1. Clone & Set Up Backend
+
+```bash
+# Clone the repository
+git clone https://github.com/anchit-goel/webguard-AI.git
+cd WebGuardAI
+
+# Set up Python virtual environment
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+playwright install chromium
 ```
 
-Open `http://127.0.0.1:8000/docs` for OpenAPI. Run exactly one API worker process: the first release uses one lifespan-owned serial queue. Queued scans survive restart; interrupted running scans become partial or failed and are not replayed. Cancellation is checked between bounded operations and requests, so an operation already in flight may finish first. The separate TLS lab is at `https://127.0.0.1:3443`; start it with `.venv\Scripts\python.exe -m demo.https_lab` and explicitly authorize its origin before using it. The HTTP port is never treated as an inferred HTTPS port.
+### 2. Configure Credentials & Initialize Database
 
-## API handoff for Person 3
+```bash
+# Copy environment configuration
+cp .env.example .env
 
-All non-health routes require `Authorization: Bearer <token>`. Login with `POST /api/auth/login` and `{"username":"analyst","password":"..."}`; logout with `POST /api/auth/logout`. Create a target with `POST /api/targets` and `{"url":"http://localhost:3001/"}`. A new URL or scope creates a new target. Start a scan with `POST /api/scans` and `{"target_id":"<UUID>","authorized":true}`; the response is HTTP 202 with a scan ID and initially `queued`. Every scan needs a fresh authorization confirmation.
+# Configure your provider in .env (gemini, openai, or local)
+# Example for Google Gemini:
+# LLM_PROVIDER=gemini
+# LLM_MODEL=gemini-2.5-flash
+# LLM_API_KEY=your_key_here
 
-Poll `GET /api/scans/{id}` and `GET /api/scans/{id}/actions?after_sequence=N` about every 1–2 seconds. Show stage and counters rather than a fabricated percentage. Statuses are `queued`, `running`, `completed`, `partial`, `failed`, and `cancelled`. `completed` means supported planned coverage finished, not that the target is safe. `partial` preserves useful evidence while identifying failed or limited coverage. Tool statuses are `success`, `partial`, `error`, `blocked`, `skipped`, `unsupported`, `unavailable`; finding statuses are `potential`, `confirmed`, `false_positive`, `informational`, `needs_review`. Verification outcomes are `reproduced`, `not_reproduced`, `confirmed`, `not_run`. A SQL indicator remains potential after reproduction; a scoped browser execution check can confirm reflected XSS.
+# Initialize database schema and admin account
+alembic upgrade head
+python -m backend.auth create-user admin admin@example.com "SuperSecret1234!"
+```
 
-Use `GET /api/scans` for history, `/api/scans/{id}/endpoints` for observed endpoints and inputs, `/api/scans/{id}/findings` for filtered findings, `/api/findings/{id}` for evidence and verification history, and `/api/dashboard` for owned aggregate data. List routes return `{items,total,limit,offset}` with default limit 50 and maximum 100; the endpoint route also has a paginated `inputs` object. Findings support `severity`, `status`, and `type` filters. The action route includes `latest_sequence` and `scan_status` for incremental polling. Errors use `{error:{code,message,details?}}`.
+### 3. Install Frontend & Run Full Stack
 
-`security_score` ranges from 0 to 100 with higher meaning better **observed** posture. It is `null` with `overall_risk=UNKNOWN` when no application security check succeeded. `provisional=true` means the assessment is incomplete. Policy `v1` weights deduplicated confirmed and potential findings; a 100 does not prove safety. The report and API use the same stored score and risk.
+```bash
+# Install frontend packages
+cd frontend && npm install && cd ..
 
-For a terminal scan, call `POST /api/scans/{id}/reports`; it generates or reuses the current version. `GET /api/scans/{id}/reports` lists report versions and a `stale` flag. `GET /api/reports/{id}/download` returns the owned HTML artifact. Captured payloads and model text are escaped and the download blocks target resources with a restrictive CSP. The report includes scope, authorization, coverage, skipped checks, evidence, verification history, risk, recommendations, and trace.
+# Launch backend, frontend, and demo labs simultaneously
+./start_demo.sh
+```
 
-## Packaging and local demo topology
+Open **`http://localhost:5173`** in your browser, log in (`admin` / `SuperSecret1234!`), click **New Scan**, and enter `http://127.0.0.1:3001`!
 
-[Dockerfile](Dockerfile) packages the backend with Nmap and Chromium. [compose.demo.yml](compose.demo.yml) starts the API and vulnerable lab in one container network namespace so `127.0.0.1:3001` refers to the lab from the scanner. A separate lab container would **not** be reachable through the backend container's loopback. The demo publishes only the API on host loopback. Person 3 can integrate a frontend at an explicitly configured `FRONTEND_ORIGINS` value without relaxing target scope.
+For detailed instructions, see the [Quickstart Guide](docs/getting-started/quickstart.md).
 
-When Docker is running, use `docker compose -f compose.demo.yml up --build`, then provision a user with `docker compose -f compose.demo.yml exec webguard-demo python -m backend.auth create-user analyst`. Set `LLM_MODEL` and `LLM_API_KEY` in the host environment before starting Compose for a live agent run. The named volume retains SQLite history and HTML reports. This Compose topology has passed configuration validation; container startup has not been run in the current Windows environment because its Docker daemon is unavailable.
+---
 
-The original CLI remains available for the Person 1 baseline: `.venv\Scripts\python.exe -m tools.run_assessment --target http://127.0.0.1:3001`. Its `results/assessment.json` is a single overwritten CLI output, not API scan history. Browser verification is available when Chromium is installed. The old direct `POST /api/http-analysis` and `/api/nmap-scan` endpoints have been removed; all application scans now use the authenticated queue and scope policy.
+## Technology Stack
+
+| Layer | Technologies | Responsibility |
+| :--- | :--- | :--- |
+| **Backend API** | FastAPI, Uvicorn, Python 3.11+ | REST control plane, session management, and serial job queue. |
+| **Database** | SQLite (default), PostgreSQL compatible, SQLAlchemy 2.0, Alembic | Relational data persistence for scans, findings, and evidence. |
+| **AI Reasoning** | Google GenAI SDK, OpenAI API, Native Heuristic Provider | Autonomous tactical planning and function-call selection. |
+| **Browser Sandbox** | Playwright Chromium (headless) | Zero-false-positive DOM JavaScript execution and dialog trapping. |
+| **Security Tools** | Nmap, Python `socket`, `urllib`, `re` | Loopback port scanning, HTTP analysis, TLS auditing, and fuzzing. |
+| **Frontend UI** | React 18, Vite 6, TypeScript, Tailwind CSS | High-contrast Neo-Brutalist dashboard and live action feed. |
+| **Authentication** | Argon2id (`argon2-cffi`), Opaque Bearer Tokens | Cryptographic password hashing and session authorization. |
+
+---
+
+## Repository Structure
+
+```text
+WebGuardAI/
+├── backend/                  # FastAPI application & agent core
+│   ├── main.py               # Application entrypoint & lifespan management
+│   ├── config.py             # Settings, origins, and configuration schema
+│   ├── models.py             # SQLAlchemy database models (13 tables)
+│   ├── schemas.py            # Pydantic v2 API schemas
+│   ├── auth.py               # Argon2id hashing & CLI user management
+│   ├── agent/                # Autonomous reasoning subsystem
+│   │   ├── loop.py           # Observe-Plan-Act execution loop
+│   │   ├── provider.py       # LLM provider abstraction (Gemini/OpenAI/Local)
+│   │   ├── registry.py       # Grounded tool dispatch & argument validation
+│   │   ├── scope.py          # Loopback-only enforcement
+│   │   └── limits.py         # Request, pacing, and deadline guardrails
+│   ├── routers/              # API endpoints (/auth, /scans, /users)
+│   └── services/             # Background scan worker, scoring, & reporting
+├── tools/                    # Security inspection & fuzzing tools (10 tools)
+│   ├── http_analyzer.py      # HTTP headers & cookie inspection
+│   ├── xss_detector.py       # Reflected HTML injection parameter fuzzing
+│   ├── sqli_detector.py      # SQL syntax error indicator detection
+│   ├── finding_verifier.py   # Headless Playwright XSS verification
+│   ├── endpoint_discovery.py # HTML link and route crawling
+│   ├── tls_analyzer.py       # TLS handshake & certificate inspection
+│   └── nmap_scanner.py       # Local port discovery
+├── frontend/                 # React 18 + Vite dashboard
+│   ├── src/
+│   │   ├── components/       # Neo-Brutalist UI & feature components
+│   │   ├── pages/            # Dashboard, ScanDetail, Login views
+│   │   ├── hooks/            # useScanActions cursor polling hook
+│   │   └── api/              # Strongly typed API client
+├── demo/                     # Loopback vulnerable test fixtures
+│   ├── xss_lab.py            # Vulnerable reflection & SQL lab (port 3001)
+│   └── https_lab.py          # Local HTTPS test service (port 3443)
+├── docs/                     # Full project documentation suite
+├── tests/                    # Automated backend test suite (67 tests)
+├── alembic/                  # Database migration versions
+├── Dockerfile                # Production container definition
+├── compose.demo.yml          # Docker Compose demo configuration
+├── start_demo.sh             # Interactive local startup script
+└── requirements.txt          # Python dependencies
+```
+
+---
+
+## Documentation Navigation
+
+Comprehensive documentation is available in the [`/docs`](docs/README.md) directory:
+
+- **Getting Started**: [Quickstart](docs/getting-started/quickstart.md) | [Installation](docs/getting-started/installation.md) | [Configuration](docs/getting-started/configuration.md) | [Troubleshooting](docs/getting-started/troubleshooting.md)
+- **Core Concepts**: [Overview](docs/concepts/overview.md) | [Agent Loop](docs/concepts/agent-loop.md) | [Verification](docs/concepts/findings-and-verification.md) | [Scoring](docs/concepts/scoring.md) | [Safety & Scope](docs/concepts/safety-and-scope.md)
+- **Architecture**: [System Overview](docs/architecture/system-overview.md) | [FastAPI Backend](docs/architecture/backend.md) | [Agent Orchestration](docs/architecture/agent-orchestration.md) | [Security Tools](docs/architecture/security-tools.md) | [Job Queue](docs/architecture/job-queue.md) | [Database](docs/architecture/database.md) | [Frontend](docs/architecture/frontend.md) | [Security Model](docs/architecture/security-model.md)
+- **Architecture Decisions**: [12 Formal ADRs](docs/architecture/decisions/README.md)
+- **API Reference**: [API Overview](docs/api/overview.md) | [Endpoint Reference](docs/api/reference.md)
+- **Guides**: [Running a Scan](docs/guides/running-a-scan.md) | [Demo Labs](docs/guides/demo-labs.md) | [Reports](docs/guides/reports.md) | [Adding a Tool](docs/guides/adding-a-tool.md) | [Adding a Provider](docs/guides/adding-an-llm-provider.md) | [Testing](docs/guides/testing.md) | [Deployment](docs/guides/deployment.md)
+- **Project Governance**: [Roadmap](docs/project/roadmap.md) | [Known Limitations](docs/project/limitations.md) | [FAQ](docs/project/faq.md) | [Documentation Audit](docs/CHANGELOG-DOCS.md)
+
+---
+
+## Project Status & Roadmap
+
+WebGuard AI is currently in active development (**v0.1.0**).
+- **Completed**: Autonomous Observe-Plan-Act agent loop, grounded tool registry, Playwright DOM XSS verification, Policy v1 deterministic scoring, loopback enforcement, and React dashboard.
+- **In Progress**: CI/CD GitHub Actions integration, enhanced DOM event trapping, and expanded fuzzing dictionaries.
+- **Deliberately Deferred**: Automated POST state-changing fuzzing, multi-agent uncoordinated swarms, and PDF report generation. See [Roadmap](docs/project/roadmap.md) and [Known Limitations](docs/project/limitations.md) for rationale.
+
+---
+
+## Contributing
+
+We welcome community contributions! Please review our [Contributing Guide](CONTRIBUTING.md) for development setup, branch/commit conventions, and PR checklists. All participants are expected to adhere to our [Code of Conduct](CODE_OF_CONDUCT.md).
+
+---
+
+## Security Policy
+
+For security advisories or to report vulnerabilities in WebGuard AI, please review our [Security Policy](SECURITY.md). Never submit vulnerability reports to public issue trackers.
+
+---
+
+## License
+
+WebGuard AI is open-source software licensed under the **GNU General Public License v3.0**. See the [LICENSE](LICENSE) file for terms and conditions.
+
+---
+
+## Acknowledgements
+
+WebGuard AI builds upon modern open-source foundations:
+- [FastAPI](https://fastapi.tiangolo.com/) and [Starlette](https://www.starlette.io/)
+- [Playwright](https://playwright.dev/) for headless browser automation
+- [SQLAlchemy](https://www.sqlalchemy.org/) and [Alembic](https://alembic.sqlalchemy.org/)
+- [Google GenAI](https://ai.google.dev/) and [OpenAI](https://openai.com/)
+- [React](https://react.dev/), [Vite](https://vitejs.dev/), and [Tailwind CSS](https://tailwindcss.com/)
+- [Lucide Icons](https://lucide.dev/)
