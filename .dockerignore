@@ -1,0 +1,11 @@
+.venv
+.git
+.env
+*.db
+*.sqlite
+*.sqlite3
+reports
+results
+__pycache__
+*.pyc
+demo/.tls

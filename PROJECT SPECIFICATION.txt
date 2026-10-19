@@ -1,0 +1,1438 @@
+PROJECT SPECIFICATION
+
+Project Title:
+WebGuard AI: An Agentic Web Application Security Assessment and Vulnerability Analysis Platform
+
+
+1. PROJECT OVERVIEW
+
+We are building an academic cybersecurity project called "WebGuard AI".
+
+WebGuard AI is a web-based, agentic security assessment platform that performs authorized security testing of web applications.
+
+The system combines traditional web application penetration-testing tools with an AI agent.
+
+The AI agent does not replace the actual security-testing tools. Instead, it acts as an intelligent orchestration and decision-making layer.
+
+The agent observes the current security assessment state, determines which authorized security test should be performed next, invokes the appropriate security tool, analyzes the result, decides whether additional investigation or verification is required, prioritizes the discovered vulnerabilities, and produces an explainable security assessment report.
+
+The project must be deployable as a real software application and must run on macOS during development.
+
+The system must only be used against applications that the user owns or has explicit authorization to test.
+
+For the academic demonstration, we will use a deliberately vulnerable web application hosted locally or inside a controlled Docker environment.
+
+
+2. ACADEMIC REQUIREMENT
+
+The project MUST implement at least one module from the faculty-provided cybersecurity topic list.
+
+The selected mandatory module for this project is:
+
+WEB APPLICATION PENTESTING
+
+This must be an actual implemented component of the system.
+
+It must NOT merely appear in the abstract, documentation, or project title.
+
+The application must contain real security-testing functionality such as:
+
+- Web application reconnaissance
+- Endpoint discovery
+- HTTP security analysis
+- Security header analysis
+- Cookie security analysis
+- TLS/HTTPS analysis
+- Controlled reflected XSS detection
+- Controlled SQL injection detection/indicators
+- Input validation testing
+
+The project may additionally implement:
+
+- Nmap reconnaissance
+- Traffic analysis
+- Security reporting
+- Agentic AI orchestration
+
+Nmap will be used as a supporting reconnaissance module.
+
+
+3. PROBLEM STATEMENT
+
+Web application security testing commonly requires multiple tools and manual decision-making.
+
+A security tester must determine:
+
+- What should be scanned first?
+- Which endpoints are relevant?
+- Which parameters should be tested?
+- Which vulnerabilities are relevant to the discovered application?
+- Which findings need verification?
+- Which vulnerabilities should receive the highest priority?
+- What should be tested next?
+
+Traditional automated scanners can execute many tests, but running every test indiscriminately can be inefficient and may generate unnecessary findings or false positives.
+
+WebGuard AI addresses this problem by introducing an agentic AI layer.
+
+Instead of blindly executing every test, the system maintains an assessment state and uses an AI Security Assessment Agent to determine:
+
+1. What is currently known about the target?
+2. What security test is most appropriate next?
+3. Why should that test be performed?
+4. What evidence did the test produce?
+5. Does the evidence justify additional testing?
+6. Which vulnerabilities should be prioritized?
+
+
+4. MAIN OBJECTIVE
+
+Build a functional web application security assessment platform that can:
+
+1. Accept an authorized web application target.
+2. Perform reconnaissance.
+3. Discover the web application's attack surface.
+4. Perform actual web application security tests.
+5. Use an AI agent to intelligently select and orchestrate security tests.
+6. Analyze security-test results.
+7. Verify important potential findings.
+8. Assign severity and confidence.
+9. Calculate an overall security/risk score.
+10. Maintain scan history.
+11. Generate an explainable security assessment report.
+
+
+5. HIGH-LEVEL SYSTEM ARCHITECTURE
+
+The system should follow this architecture:
+
+                         USER
+                           |
+                           v
+                  +------------------+
+                  |  React Dashboard |
+                  +--------+---------+
+                           |
+                           v
+                  +------------------+
+                  |  FastAPI Backend |
+                  +--------+---------+
+                           |
+                           v
+              +--------------------------+
+              | Security Assessment      |
+              | AI Agent                 |
+              |                          |
+              | - Planning               |
+              | - Tool Selection         |
+              | - Result Analysis        |
+              | - Prioritization         |
+              | - Verification           |
+              | - Assessment State       |
+              +------------+-------------+
+                           |
+              +------------+-------------+
+              |            |             |
+              v            v             v
+          +--------+  +-----------+  +-------------+
+          | Nmap   |  | HTTP      |  | Vulnerability|
+          | Tool   |  | Analyzer  |  | Testing      |
+          +---+----+  +-----+-----+  +------+-------+
+              |             |               |
+              +-------------+---------------+
+                            |
+                            v
+                  +-------------------+
+                  | Evidence /        |
+                  | Findings Engine   |
+                  +---------+---------+
+                            |
+                            v
+                  +-------------------+
+                  | Risk Assessment   |
+                  | & Prioritization  |
+                  +---------+---------+
+                            |
+                            v
+                  +-------------------+
+                  | Database          |
+                  | SQLite/PostgreSQL |
+                  +---------+---------+
+                            |
+                            v
+                  +-------------------+
+                  | Report Generator  |
+                  | PDF / HTML        |
+                  +-------------------+
+
+
+6. CORE AGENTIC CONCEPT
+
+The AI agent must be a real agentic component.
+
+Do NOT build a normal vulnerability scanner and simply add a chatbot.
+
+The agent should use an Observe -> Plan -> Act -> Analyze -> Decide loop.
+
+Agent workflow:
+
+OBSERVE
+    |
+    v
+Understand current assessment state
+    |
+    v
+PLAN
+    |
+    v
+Determine appropriate next security action
+    |
+    v
+SELECT TOOL
+    |
+    v
+Execute an authorized security tool
+    |
+    v
+ANALYZE RESULT
+    |
+    v
+Update assessment state
+    |
+    v
+DECIDE NEXT ACTION
+    |
+    +------> Further testing
+    |
+    +------> Finding verification
+    |
+    +------> Finish assessment
+    |
+    v
+FINAL REPORT
+
+
+7. SECURITY AGENT RESPONSIBILITIES
+
+The AI Security Assessment Agent should be responsible for:
+
+- Planning the assessment
+- Selecting appropriate security tools
+- Understanding the discovered attack surface
+- Selecting relevant tests
+- Interpreting structured tool results
+- Correlating findings
+- Prioritizing findings
+- Deciding whether a finding requires verification
+- Deciding what to test next
+- Maintaining assessment state
+- Generating an explanation of its decisions
+- Generating the final security assessment summary
+
+
+8. SECURITY AGENT TOOLS
+
+The agent should NOT have unrestricted shell access.
+
+Instead, expose controlled tools/functions such as:
+
+- recon_target()
+- scan_ports()
+- detect_services()
+- analyze_http_headers()
+- analyze_cookies()
+- analyze_tls()
+- discover_endpoints()
+- identify_parameters()
+- test_xss()
+- test_sql_injection()
+- verify_finding()
+- calculate_risk()
+- generate_report()
+
+The agent can select from these tools based on the current assessment state.
+
+
+9. EXAMPLE AGENT WORKFLOW
+
+Suppose the user enters:
+
+https://demo.example.com
+
+The agent initially knows only the target.
+
+Step 1:
+
+Agent decides:
+
+"I need to perform reconnaissance before conducting application-level tests."
+
+It calls:
+
+scan_ports()
+
+Result:
+
+80 HTTP
+443 HTTPS
+
+Step 2:
+
+Agent decides:
+
+"The target exposes HTTPS and HTTP services. I should identify the services and analyze the web application."
+
+It calls:
+
+detect_services()
+
+Then:
+
+analyze_http_headers()
+
+Step 3:
+
+Suppose the system discovers:
+
+/login
+/search
+/products
+/profile
+
+The agent observes that /search contains a user-controlled parameter.
+
+Step 4:
+
+The agent decides:
+
+"The /search endpoint contains user-controlled input. Controlled input-validation testing should be performed."
+
+It calls:
+
+test_xss()
+
+Step 5:
+
+The scanner reports:
+
+Potential Reflected XSS
+Endpoint: /search
+Parameter: q
+Confidence: 0.87
+
+The agent does not immediately declare the vulnerability confirmed.
+
+It decides:
+
+"This potential high-impact finding requires verification."
+
+It calls:
+
+verify_finding()
+
+Step 6:
+
+Verification returns:
+
+Finding: Reflected XSS
+Severity: HIGH
+Confidence: 0.94
+Status: CONFIRMED
+
+The agent stores the finding.
+
+Step 7:
+
+The agent evaluates the remaining attack surface and determines whether additional tests are necessary.
+
+Step 8:
+
+The assessment finishes.
+
+The system generates the final report.
+
+
+10. IMPORTANT AI DESIGN PRINCIPLE
+
+Do NOT rely entirely on the LLM to identify vulnerabilities from raw HTML or network responses.
+
+Security testing should be performed by deterministic or controlled security tools.
+
+Use this architecture:
+
+TARGET
+  |
+  v
+SECURITY TOOLS
+  |
+  v
+OBJECTIVE EVIDENCE
+  |
+  v
+AI AGENT
+  |
+  +--> Interpret
+  +--> Correlate
+  +--> Prioritize
+  +--> Decide next action
+  +--> Request verification
+  |
+  v
+FINAL FINDINGS
+
+The AI agent should primarily handle:
+
+- Planning
+- Tool selection
+- Orchestration
+- Reasoning
+- Correlation
+- Prioritization
+- Verification decisions
+- Explanation
+- Reporting
+
+The actual security tests should be implemented separately.
+
+
+11. RECONNAISSANCE MODULE
+
+Use Nmap for authorized reconnaissance.
+
+The module should support:
+
+- Port scanning
+- Service detection
+- Basic service/version information
+- HTTP/HTTPS identification
+
+Example structured output:
+
+{
+    "host": "target",
+    "ports": [
+        {
+            "port": 443,
+            "service": "https",
+            "state": "open"
+        }
+    ]
+}
+
+Nmap is a supporting module.
+
+The primary mandatory cybersecurity module remains:
+
+WEB APPLICATION PENTESTING.
+
+
+12. HTTP SECURITY ANALYZER
+
+Implement an HTTP security-analysis module.
+
+It should inspect:
+
+Security headers:
+
+- Content-Security-Policy
+- Strict-Transport-Security
+- X-Frame-Options
+- X-Content-Type-Options
+- Referrer-Policy
+
+Cookies:
+
+- Secure
+- HttpOnly
+- SameSite
+
+Other checks:
+
+- HTTPS availability
+- HTTP-to-HTTPS redirects
+- HTTP methods
+- Server information disclosure
+- Basic CORS configuration
+- TLS configuration
+
+Example finding:
+
+Missing Content-Security-Policy
+
+Severity:
+MEDIUM
+
+Evidence:
+The target response does not contain a CSP header.
+
+Recommendation:
+Implement an appropriate Content-Security-Policy.
+
+
+13. ENDPOINT DISCOVERY
+
+Implement controlled web crawling/endpoint discovery.
+
+The system should discover endpoints such as:
+
+/
+ /login
+ /products
+ /search
+ /profile
+ /about
+
+For every endpoint store:
+
+- URL
+- HTTP method
+- Status code
+- Content type
+- Response size
+- Parameters where applicable
+
+The agent should use this information to decide which endpoints deserve additional testing.
+
+
+14. XSS DETECTION MODULE
+
+Implement controlled reflected-XSS detection for authorized targets.
+
+The module should:
+
+1. Identify candidate input parameters.
+2. Send controlled test inputs.
+3. Analyze responses.
+4. Determine whether the input is reflected in a potentially executable context.
+5. Produce structured evidence.
+6. Return a confidence score.
+
+The module should focus on detection and controlled verification.
+
+Do not implement destructive exploitation.
+
+
+15. SQL INJECTION DETECTION MODULE
+
+Implement a limited SQL injection detection mechanism.
+
+The objective is vulnerability detection, not database extraction.
+
+The module should:
+
+1. Identify candidate parameters.
+2. Send controlled test inputs.
+3. Compare responses.
+4. Detect suspicious response behavior or database-related errors.
+5. Produce evidence.
+6. Assign confidence.
+7. Allow the agent to request verification.
+
+Do not implement destructive database operations or data extraction.
+
+
+16. FINDINGS MODEL
+
+Every vulnerability finding should use a consistent structure.
+
+Example:
+
+{
+    "finding_id": "F-001",
+    "type": "Reflected XSS",
+    "severity": "HIGH",
+    "confidence": 0.94,
+    "endpoint": "/search",
+    "parameter": "q",
+    "evidence": "...",
+    "description": "...",
+    "recommendation": "...",
+    "status": "confirmed"
+}
+
+Possible statuses:
+
+- potential
+- confirmed
+- false_positive
+- informational
+
+
+17. RISK ASSESSMENT
+
+The platform should assign a severity to findings.
+
+Severity levels:
+
+- CRITICAL
+- HIGH
+- MEDIUM
+- LOW
+- INFORMATIONAL
+
+Example scoring:
+
+Critical = 10
+High = 7
+Medium = 4
+Low = 1
+
+Calculate an overall normalized security score.
+
+Example:
+
+Security Score:
+68/100
+
+Overall Risk:
+MEDIUM
+
+The scoring formula should be documented clearly and remain deterministic.
+
+The AI may help prioritize findings, but the final scoring system should be transparent.
+
+
+18. AGENT MEMORY / ASSESSMENT STATE
+
+The agent must maintain state for the current scan.
+
+Example:
+
+{
+    "target": "demo.example.com",
+    "discovered_ports": [80, 443],
+    "technologies": ["nginx"],
+    "endpoints": [
+        "/login",
+        "/search",
+        "/products"
+    ],
+    "findings": [],
+    "tests_completed": [],
+    "tests_pending": []
+}
+
+This state prevents duplicate testing and allows the agent to make decisions based on previous results.
+
+
+19. AGENT ACTION LOG
+
+Every important agent action should be stored.
+
+Example:
+
+Agent Action #12
+
+Observation:
+The /search endpoint contains a user-controlled parameter.
+
+Decision:
+Perform controlled input-validation testing.
+
+Tool:
+test_xss()
+
+Result:
+Potential reflected XSS detected.
+
+Next Decision:
+Verify finding.
+
+This agent trace should be visible in the dashboard.
+
+This is important for demonstrating the agentic nature of the project during the academic evaluation.
+
+
+20. DATABASE
+
+For development, SQLite is sufficient.
+
+For production deployment, PostgreSQL should be supported.
+
+Suggested tables:
+
+users
+targets
+scans
+scan_steps
+endpoints
+findings
+evidence
+agent_actions
+reports
+
+Example:
+
+scans
+------------------------
+id
+target_id
+started_at
+completed_at
+status
+risk_score
+
+findings
+------------------------
+id
+scan_id
+type
+severity
+confidence
+endpoint
+parameter
+description
+evidence
+recommendation
+status
+
+agent_actions
+------------------------
+id
+scan_id
+timestamp
+action
+tool
+reason
+result
+
+
+21. FRONTEND
+
+Build a professional React dashboard.
+
+Main pages:
+
+1. Dashboard
+2. New Scan
+3. Scan Progress
+4. Findings
+5. Finding Details
+6. Agent Trace
+7. Scan History
+8. Reports
+9. Target Management
+
+
+22. DASHBOARD
+
+Show:
+
+- Total scans
+- Total vulnerabilities
+- Critical vulnerabilities
+- High vulnerabilities
+- Medium vulnerabilities
+- Low vulnerabilities
+- Average security score
+- Recent scans
+
+Example:
+
+Security Score: 68/100
+
+Critical: 0
+High: 1
+Medium: 3
+Low: 2
+
+
+23. NEW SCAN PAGE
+
+The user should enter:
+
+Target URL
+
+Example:
+
+https://demo.example.com
+
+Before starting a scan, show an authorization confirmation:
+
+"I confirm that I own this application or have explicit authorization to perform security testing against this target."
+
+The user must confirm before the scan starts.
+
+Button:
+
+START SECURITY ASSESSMENT
+
+
+24. LIVE SCAN PAGE
+
+Display the progress of the security assessment.
+
+Example:
+
+✓ Reconnaissance completed
+✓ Port analysis completed
+✓ Endpoint discovery completed
+✓ HTTP security analysis completed
+→ Testing input parameters
+○ Vulnerability verification
+○ Risk assessment
+○ Report generation
+
+Also display a simplified agent activity description.
+
+Example:
+
+Agent:
+"An input parameter was discovered on /search. I am performing controlled input-validation testing."
+
+
+25. FINDINGS PAGE
+
+Display vulnerabilities in a clear table/card layout.
+
+Example:
+
+HIGH
+Reflected XSS
+
+Endpoint:
+/search
+
+Parameter:
+q
+
+Confidence:
+94%
+
+Status:
+Confirmed
+
+
+26. FINDING DETAILS
+
+When the user opens a finding, show:
+
+- Vulnerability name
+- Severity
+- Confidence
+- Endpoint
+- Parameter
+- Description
+- Evidence
+- Detection method
+- Why it matters
+- Recommended remediation
+- Verification status
+- Agent reasoning
+
+
+27. AGENT TRACE PAGE
+
+Show the agent's decision-making history.
+
+Example:
+
+Step 1
+Observation:
+HTTPS service detected.
+
+Decision:
+Perform HTTP security analysis.
+
+Tool:
+analyze_http_headers()
+
+Result:
+CSP missing.
+
+Step 2
+Observation:
+Search endpoint discovered.
+
+Decision:
+Inspect user-controlled parameters.
+
+Tool:
+identify_parameters()
+
+Result:
+Parameter q found.
+
+Step 3
+Decision:
+Perform controlled XSS test.
+
+Tool:
+test_xss()
+
+Result:
+Potential XSS detected.
+
+Step 4
+Decision:
+Verify finding.
+
+Tool:
+verify_finding()
+
+Result:
+Confirmed.
+
+
+28. REPORT GENERATION
+
+Generate an HTML and/or PDF security assessment report.
+
+Report sections:
+
+1. Executive Summary
+2. Target Information
+3. Assessment Scope
+4. Assessment Methodology
+5. Reconnaissance Results
+6. Attack Surface
+7. Vulnerability Findings
+8. Evidence
+9. Severity and Risk Assessment
+10. Recommendations
+11. Agent Assessment Summary
+12. Conclusion
+
+The report should be professional enough to demonstrate the system as a real security product.
+
+
+29. TECHNOLOGY STACK
+
+Frontend:
+
+- React
+- Tailwind CSS
+- Chart.js or Recharts
+
+Backend:
+
+- Python
+- FastAPI
+
+Security:
+
+- Nmap
+- Python HTTP libraries
+- Custom controlled security-testing modules
+
+Agent:
+
+- LLM API with tool/function calling
+- Custom agent orchestration layer
+
+Database:
+
+Development:
+SQLite
+
+Deployment:
+PostgreSQL
+
+Infrastructure:
+
+- Docker
+- Docker Compose
+- Git/GitHub
+
+
+30. MACOS COMPATIBILITY
+
+The complete development environment must work on macOS.
+
+Do not depend on:
+
+- Windows-specific APIs
+- Windows forensic tools
+- Windows memory acquisition
+- Specialized Wi-Fi hardware
+- Windows-only drivers
+
+The main stack should run on macOS:
+
+- Python
+- FastAPI
+- React
+- Nmap
+- SQLite
+- PostgreSQL
+- Docker
+- Git
+
+The final demonstration should use a local intentionally vulnerable web application running in Docker or locally.
+
+
+31. DEMONSTRATION ENVIRONMENT
+
+Create a deliberately vulnerable test web application for demonstration.
+
+The application should contain controlled examples of vulnerabilities such as:
+
+- Reflected XSS
+- Weak cookie configuration
+- Missing security headers
+- Basic SQL injection vulnerability
+
+WebGuard AI should scan this application.
+
+The demonstration must show:
+
+Target
+  |
+  v
+Agent
+  |
+  v
+Nmap reconnaissance
+  |
+  v
+Endpoint discovery
+  |
+  v
+HTTP security analysis
+  |
+  v
+Vulnerability testing
+  |
+  v
+Potential finding
+  |
+  v
+Agent verification
+  |
+  v
+Confirmed finding
+  |
+  v
+Risk assessment
+  |
+  v
+Security report
+
+
+32. SAFETY AND AUTHORIZATION REQUIREMENTS
+
+This project is intended for authorized security testing only.
+
+The application should:
+
+- Require explicit authorization confirmation.
+- Restrict scan scope.
+- Use rate limiting.
+- Avoid destructive tests.
+- Avoid credential theft.
+- Avoid persistence.
+- Avoid malware.
+- Avoid unrestricted exploitation.
+- Maintain audit logs.
+- Prefer detection and verification over exploitation.
+
+For the academic demonstration, only test the team's own intentionally vulnerable application.
+
+
+33. WHAT THE AGENT MUST NOT DO
+
+The AI agent must not have unrestricted access to:
+
+- Operating-system shell
+- Arbitrary command execution
+- Arbitrary code execution
+- Unrestricted network access
+
+Instead, it should only invoke predefined security tools/functions.
+
+Example tool set:
+
+NmapTool
+HTTPAnalyzer
+EndpointDiscoveryTool
+XSSDetectionTool
+SQLiDetectionTool
+TLSAnalyzer
+CookieAnalyzer
+FindingVerifier
+RiskAnalyzer
+ReportGenerator
+
+
+34. TEAM OF THREE
+
+Member 1:
+SECURITY / PENTESTING ENGINE
+
+Responsibilities:
+
+- Nmap integration
+- HTTP scanner
+- Endpoint discovery
+- Security header analysis
+- Cookie analysis
+- TLS analysis
+- XSS detection
+- SQL injection detection
+- Evidence generation
+
+
+Member 2:
+AGENTIC AI / BACKEND
+
+Responsibilities:
+
+- AI agent
+- Tool calling
+- Agent planning
+- Agent state
+- Agent memory
+- Decision-making
+- Finding prioritization
+- Verification workflow
+- FastAPI
+- Database integration
+
+
+Member 3:
+FRONTEND / PRODUCT
+
+Responsibilities:
+
+- React interface
+- Dashboard
+- New scan interface
+- Scan progress
+- Findings
+- Agent trace
+- Risk visualization
+- Reports
+- User experience
+- Deployment integration
+
+
+35. FOUR-WEEK DEVELOPMENT PLAN
+
+WEEK 1 — FOUNDATION
+
+Build:
+
+- Git repository
+- Backend
+- Frontend
+- Database
+- Target management
+- Nmap integration
+- Basic HTTP scanner
+
+End-of-week goal:
+
+Target
+  ↓
+Nmap
+  ↓
+HTTP analysis
+  ↓
+Results
+
+
+WEEK 2 — WEB APPLICATION PENTESTING
+
+Implement:
+
+- Endpoint discovery
+- Security header analysis
+- Cookie analysis
+- TLS analysis
+- Controlled XSS detection
+- Controlled SQL injection detection
+
+By the end of Week 2, the mandatory Web Application Pentesting module must be demonstrably functional.
+
+
+WEEK 3 — AGENTIC AI
+
+Implement:
+
+- Security Assessment Agent
+- Tool calling
+- Planning
+- Assessment state
+- Agent memory
+- Result interpretation
+- Finding prioritization
+- Verification workflow
+- Agent action logging
+
+The main agent loop should work:
+
+Observe
+  ↓
+Plan
+  ↓
+Select Tool
+  ↓
+Execute
+  ↓
+Analyze
+  ↓
+Update State
+  ↓
+Decide Next Action
+
+
+WEEK 4 — PRODUCTIZATION
+
+Implement:
+
+- Dashboard polishing
+- Agent trace
+- Risk scoring
+- Scan history
+- PDF/HTML reports
+- Authentication
+- Error handling
+- Docker deployment
+- Testing
+- Documentation
+- Final demonstration
+
+
+36. MINIMUM VIABLE PRODUCT
+
+If development time becomes limited, the MVP must contain:
+
+SECURITY:
+
+- Nmap
+- HTTP security analysis
+- Endpoint discovery
+- At least one real vulnerability detection mechanism
+- Preferably reflected XSS detection in the controlled lab application
+
+AGENT:
+
+- Agent can select tools
+- Agent receives tool results
+- Agent decides the next action
+- Agent maintains assessment state
+- Agent prioritizes findings
+
+APPLICATION:
+
+- Target input
+- Authorization confirmation
+- Start scan
+- Scan progress
+- Findings dashboard
+- Risk score
+- Basic security report
+
+Everything else is secondary.
+
+
+37. STRETCH FEATURES
+
+Only implement these after the MVP is stable:
+
+- Scan comparison
+- Continuous monitoring
+- Developer remediation tickets
+- Security recommendations
+- RAG-based OWASP knowledge base
+- More vulnerability checks
+- Advanced attack-surface visualization
+- Multi-user organizations
+- Scheduled authorized scans
+- Notification system
+- Security trend analysis
+
+
+38. EXAMPLE FINAL DEMONSTRATION
+
+The final demonstration should follow this flow:
+
+1. Launch WebGuard AI.
+
+2. Open the dashboard.
+
+3. Add the local intentionally vulnerable web application.
+
+4. Confirm authorization.
+
+5. Start security assessment.
+
+6. Show the agent performing reconnaissance.
+
+7. Show Nmap results.
+
+8. Show endpoint discovery.
+
+9. Show HTTP security analysis.
+
+10. Show the agent identifying a user-controlled parameter.
+
+11. Show the agent selecting the appropriate vulnerability test.
+
+12. Show the vulnerability detection result.
+
+13. Show the agent deciding that verification is required.
+
+14. Show verification.
+
+15. Show the confirmed vulnerability.
+
+16. Show the overall risk score.
+
+17. Open the Agent Trace.
+
+18. Explain why the agent selected each action.
+
+19. Generate the final PDF/HTML security assessment report.
+
+
+39. EXPECTED FINAL OUTPUT
+
+The final system should feel like a small real-world security product rather than a collection of scripts.
+
+The user experience should be:
+
+LOGIN
+  ↓
+DASHBOARD
+  ↓
+ADD AUTHORIZED TARGET
+  ↓
+START SECURITY ASSESSMENT
+  ↓
+AI AGENT PLANS ASSESSMENT
+  ↓
+RECONNAISSANCE
+  ↓
+WEB APPLICATION PENTESTING
+  ↓
+FINDINGS
+  ↓
+AI-DRIVEN VERIFICATION
+  ↓
+RISK ASSESSMENT
+  ↓
+REPORT
+
+
+40. PROJECT POSITIONING
+
+The project should NOT be presented as:
+
+"An AI chatbot that can find vulnerabilities."
+
+Instead, present it as:
+
+"An agentic web application security assessment platform."
+
+The key distinction is that the AI agent actively orchestrates security tools and adapts the assessment based on the evidence collected.
+
+The system combines:
+
+1. Traditional cybersecurity tooling
+2. Web Application Pentesting
+3. Automated vulnerability detection
+4. Agentic AI
+5. Risk analysis
+6. Security reporting
+
+
+41. ONE-SENTENCE PROJECT DESCRIPTION
+
+WebGuard AI is an agentic web application security assessment platform that autonomously plans and coordinates authorized reconnaissance and web penetration tests, analyzes collected security evidence, verifies and prioritizes vulnerabilities, and generates an explainable security assessment report.
+
+
+42. FACULTY/VIVA EXPLANATION
+
+If asked:
+"What is your project?"
+
+Answer:
+
+"WebGuard AI is an agentic web application security assessment platform. It uses an AI agent to plan and orchestrate authorized security tests against a web application. The actual security testing is performed through dedicated modules such as Nmap reconnaissance, endpoint discovery, HTTP security analysis, and controlled vulnerability detection. The agent analyzes the results, decides what should be tested next, verifies important findings, prioritizes vulnerabilities, and generates a security report."
+
+
+If asked:
+"Where is the required Web Application Pentesting module?"
+
+Answer:
+
+"Web Application Pentesting is the core security engine of our project. We have implemented endpoint discovery, HTTP security analysis, cookie and TLS analysis, and controlled vulnerability detection such as reflected XSS and SQL injection indicators. These modules are actually executed against an authorized test application."
+
+
+If asked:
+"Where is the AI?"
+
+Answer:
+
+"The AI is implemented as an agentic orchestration layer. It observes the current assessment state, selects appropriate security tools, analyzes their structured results, decides whether additional tests or verification are required, prioritizes findings, and explains its decisions."
+
+
+If asked:
+"What makes it agentic rather than a normal scanner?"
+
+Answer:
+
+"A traditional scanner can execute a predefined list of tests. Our system maintains an assessment state and dynamically chooses the next appropriate security action based on the results of previous tests. It follows an Observe, Plan, Act, Analyze, and Decide loop."
+
+
+If asked:
+"Can this be deployed in real life?"
+
+Answer:
+
+"Yes. The architecture is designed as a deployable security assessment platform. The academic version is restricted to authorized targets and a controlled vulnerable application, while the architecture supports multi-user authentication, PostgreSQL, Docker deployment, scan history, reporting, rate limiting, audit logs, and controlled authorized assessments."
+
+
+43. IMPORTANT IMPLEMENTATION PRIORITY
+
+Do not over-engineer the project.
+
+Priority order:
+
+1. Working Web Application Pentesting module.
+2. Working security tools.
+3. Working agentic orchestration.
+4. Working database.
+5. Working dashboard.
+6. Working reports.
+7. Additional AI features.
+
+The system must have a functional end-to-end workflow before implementing advanced AI features.
+
+Do not build multiple interacting AI agents unless there is sufficient time.
+
+Use one Security Assessment Agent with multiple controlled security tools.
+
+The primary goal is a reliable, demonstrable, explainable academic project that satisfies the Web Application Pentesting requirement while showcasing genuine agentic AI.
+
+
+44. FINAL SUCCESS CRITERIA
+
+The project is considered successful when the following complete workflow works:
+
+AUTHORIZED TARGET
+      ↓
+SECURITY AGENT
+      ↓
+RECONNAISSANCE
+      ↓
+ATTACK SURFACE DISCOVERY
+      ↓
+WEB APPLICATION PENTESTING
+      ↓
+SECURITY FINDINGS
+      ↓
+AGENT ANALYSIS
+      ↓
+FINDING VERIFICATION
+      ↓
+RISK PRIORITIZATION
+      ↓
+SECURITY SCORE
+      ↓
+EXPLAINABLE AGENT TRACE
+      ↓
+PDF/HTML SECURITY REPORT
+
+The system must demonstrate that Web Application Pentesting is genuinely implemented and that the AI agent is genuinely making tool-selection and assessment decisions rather than simply generating a conversational explanation.

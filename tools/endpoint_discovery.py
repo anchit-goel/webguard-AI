@@ -3,6 +3,7 @@ import requests
 import re
 import json
 import ipaddress
+from tools.scope import paced_request, same_origin
 
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlparse, urldefrag, parse_qs
@@ -52,8 +53,8 @@ def discover_endpoints(target, max_pages=30):
         }
 
     target = target.rstrip("/")
-    origin = urlparse(target)
     session = requests.Session()
+    session.trust_env = False
 
     queue = [target]
     visited = set()
@@ -71,15 +72,13 @@ def discover_endpoints(target, max_pages=30):
 
         parsed = urlparse(url)
 
-        if (parsed.scheme, parsed.netloc) != (
-            origin.scheme, origin.netloc
-        ):
+        if not same_origin(target, url):
             continue
 
         visited.add(url)
 
         try:
-            response = session.get(
+            response = paced_request(session.get,
                 url,
                 timeout=5,
                 allow_redirects=False
@@ -110,25 +109,15 @@ def discover_endpoints(target, max_pages=30):
             for link in parser.links:
                 next_url = urljoin(url, link)
                 next_url, _ = urldefrag(next_url)
-                p = urlparse(next_url)
-
-                if (
-                    (p.scheme, p.netloc)
-                    == (origin.scheme, origin.netloc)
+                if (same_origin(target, next_url)
                     and next_url not in visited
-                    and next_url not in queue
-                ):
+                    and next_url not in queue):
                     queue.append(next_url)
 
             for script in parser.scripts:
                 script_url = urljoin(url, script)
                 script_url, _ = urldefrag(script_url)
-                p = urlparse(script_url)
-
-                if (
-                    (p.scheme, p.netloc)
-                    == (origin.scheme, origin.netloc)
-                ):
+                if same_origin(target, script_url):
                     script_urls.add(script_url)
 
         except requests.RequestException as error:
@@ -145,7 +134,7 @@ def discover_endpoints(target, max_pages=30):
     # Inspect same-origin JavaScript files.
     for script_url in sorted(script_urls):
         try:
-            response = session.get(
+            response = paced_request(session.get,
                 script_url,
                 timeout=5,
                 allow_redirects=False
@@ -238,8 +227,8 @@ def verify_route_candidates(target, candidates, max_checks=20):
             "results": []
         }
 
-    origin = urlparse(target)
     session = requests.Session()
+    session.trust_env = False
     results = []
 
     # Prioritize API routes over ordinary frontend routes.
@@ -257,16 +246,11 @@ def verify_route_candidates(target, candidates, max_checks=20):
             path.lstrip("/")
         )
 
-        parsed_url = urlparse(url)
-
-        if (
-            parsed_url.scheme != origin.scheme
-            or parsed_url.netloc != origin.netloc
-        ):
+        if not same_origin(target, url):
             continue
 
         try:
-            response = session.get(
+            response = paced_request(session.get,
                 url,
                 timeout=5,
                 allow_redirects=False

@@ -2,3 +2,10 @@
 __pycache__/
 *.pyc
 demo/.tls/
+.env
+*.db
+*.sqlite
+*.sqlite3
+reports/
+test-results/
+playwright-report/

@@ -17,6 +17,7 @@ def discover_parameters(
     except ValueError as error:
         return {"status": "error", "parameters_found": 0, "parameters": [], "error": str(error)}
     results = []
+    request_errors = []
     seen = set()
     target_origin = urlparse(target)
 
@@ -70,8 +71,8 @@ def discover_parameters(
                     if name:
                         add_parameter(action, name, "html_form", method)
 
-        except requests.RequestException:
-            continue
+        except requests.RequestException as error:
+            request_errors.append({"url": url, "error": str(error)})
 
     # Extract query parameters from route candidates
     for candidate in route_candidates or []:
@@ -101,7 +102,8 @@ def discover_parameters(
                 })
 
     return {
-        "status": "success",
+        "status": "partial" if request_errors else "success",
         "parameters_found": len(results),
-        "parameters": results
+        "parameters": results,
+        "request_errors": request_errors,
     }

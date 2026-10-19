@@ -1,5 +1,6 @@
 import threading
 import unittest
+from unittest.mock import patch
 from http.server import ThreadingHTTPServer
 
 from demo.xss_lab import LabHandler
@@ -54,6 +55,27 @@ class FindingVerifierTests(unittest.TestCase):
     def test_unknown_finding_type_is_unsupported(self):
         result = verify_finding(self.origin, {"type": "UNKNOWN", "endpoint": "/"})
         self.assertEqual(result["status"], "unsupported")
+
+    def test_network_failure_never_clears_configuration_finding(self):
+        finding = {"type": "MISSING_SECURITY_HEADER", "name": "Content-Security-Policy", "endpoint": "/", "status": "potential"}
+        with patch("tools.finding_verifier.analyze_http", return_value={"status": "error", "findings": [], "error": "connection refused"}):
+            result = verify_finding(self.origin, finding)
+        self.assertEqual(result["verification_status"], "not_run")
+        self.assertIsNone(result["final_finding_status"])
+
+    def test_non_reproduction_requires_review_not_false_positive(self):
+        finding = {"type": "MISSING_SECURITY_HEADER", "name": "Content-Security-Policy", "endpoint": "/", "status": "potential"}
+        with patch("tools.finding_verifier.analyze_http", return_value={"status": "success", "findings": []}):
+            result = verify_finding(self.origin, finding)
+        self.assertEqual(result["verification_status"], "not_reproduced")
+        self.assertEqual(result["final_finding_status"], "potential")
+
+    def test_different_sql_indicator_is_not_reproduction(self):
+        original = {"type": "SQL_INJECTION_INDICATOR", "name": "Possible database error disclosure", "endpoint": "/sql/unsafe", "parameter": "q"}
+        other = {**original, "name": "Server error after quote-containing input"}
+        with patch("tools.finding_verifier.test_sql_injection", return_value={"status": "success", "findings": [other]}):
+            result = verify_finding(self.origin, original)
+        self.assertEqual(result["verification_status"], "not_reproduced")
 
 
 if __name__ == "__main__":
