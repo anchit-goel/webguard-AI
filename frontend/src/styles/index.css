@@ -1,0 +1,125 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------- Theme tokens (light default, dark via [data-theme=dark]) ---------- */
+:root {
+  --c-canvas: #ede9fe;
+  --c-surface: #ffffff;
+  --c-fg: #000000;
+  --c-line: #000000;
+  --c-muted: #3f3a52; /* 9.6:1 on white, 7.5:1 on lavender */
+  --c-dot: rgba(76, 29, 149, 0.22);
+  color-scheme: light;
+}
+[data-theme='dark'] {
+  --c-canvas: #130b24;
+  --c-surface: #1f1535;
+  --c-fg: #f5f3ff;
+  --c-line: #f5f3ff;
+  --c-muted: #c4b5fd;
+  --c-dot: rgba(196, 181, 253, 0.16);
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-canvas font-sans text-fg antialiased;
+    background-image: radial-gradient(var(--c-dot) 1.5px, transparent 1.5px);
+    background-size: 22px 22px;
+    min-height: 100dvh;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display font-bold uppercase tracking-tight;
+  }
+  code,
+  kbd,
+  pre {
+    @apply font-mono;
+  }
+  /* Thick, high-contrast focus ring that works on every surface in both themes. */
+  :focus-visible {
+    outline: 4px solid #facc15;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 7px #000;
+  }
+  ::selection {
+    background: #facc15;
+    color: #000;
+  }
+  dialog {
+    color: var(--c-fg);
+  }
+  dialog::backdrop {
+    background: rgba(76, 29, 149, 0.55);
+  }
+}
+
+@layer components {
+  .brut {
+    @apply border-3 border-line rounded-brut;
+  }
+  .brut-shadow {
+    @apply shadow-brut;
+  }
+  /* Hover lifts and grows the shadow; press sinks into it. */
+  .brut-press {
+    @apply shadow-brut transition-[transform,box-shadow] duration-100 ease-out;
+  }
+  .brut-press:hover:not(:disabled):not([aria-disabled='true']) {
+    @apply -translate-x-0.5 -translate-y-0.5 shadow-brut-hover;
+  }
+  .brut-press:active:not(:disabled):not([aria-disabled='true']) {
+    @apply translate-x-1 translate-y-1 shadow-none;
+  }
+  .sticker {
+    @apply brut inline-flex items-center gap-1 bg-zap px-2 py-0.5 font-mono text-xs font-bold uppercase text-ink shadow-brut-sm;
+  }
+  .stripes {
+    background-image: repeating-linear-gradient(-45deg, #000 0 10px, #facc15 10px 20px);
+  }
+  .muted {
+    color: var(--c-muted);
+  }
+  .skeleton {
+    background: linear-gradient(90deg, var(--c-surface) 25%, #ddd6fe 50%, var(--c-surface) 75%);
+    background-size: 200% 100%;
+  }
+  [data-theme='dark'] .skeleton {
+    background: linear-gradient(90deg, #1f1535 25%, #3b2a63 50%, #1f1535 75%);
+    background-size: 200% 100%;
+  }
+}
+
+/* ---------- Motion: respect reduced-motion preferences ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .brut-press:hover:not(:disabled),
+  .brut-press:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* Recharts: strip its default soft look so charts match the hard-edged style. */
+.recharts-wrapper,
+.recharts-surface {
+  outline: none;
+}
+.recharts-text {
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  fill: var(--c-fg);
+}

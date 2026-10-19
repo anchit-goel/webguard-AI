@@ -102,5 +102,7 @@ class Settings:
         )
 
     def require_provider(self) -> None:
+        if self.llm_provider in {"local", "heuristic"}:
+            return
         if not self.llm_model or not self.llm_api_key:
             raise RuntimeError("Set LLM_MODEL and LLM_API_KEY on the backend before starting a live scan")

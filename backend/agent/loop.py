@@ -114,7 +114,14 @@ def _grounded(text, db, scan_id):
 
 def run_scan(scan_id, factory, settings, should_cancel, provider=None):
     if provider is None:
-        provider = OpenAIProvider(settings)
+        if settings.llm_provider == "gemini":
+            from backend.agent.provider import GeminiProvider
+            provider = GeminiProvider(settings)
+        elif settings.llm_provider in {"local", "heuristic"}:
+            from backend.agent.provider import AutonomousHeuristicProvider
+            provider = AutonomousHeuristicProvider()
+        else:
+            provider = OpenAIProvider(settings)
     registry = ToolRegistry(factory, settings)
     with factory() as db:
         scan = db.get(Scan, scan_id)

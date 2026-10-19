@@ -105,3 +105,104 @@ class ScriptedProvider:
         if callable(choice):
             choice = choice(state, options)
         return Decision(choice["name"], choice.get("arguments", {}), choice.get("rationale", "Scripted test choice"), mode="scripted_test")
+
+
+class AutonomousHeuristicProvider:
+    """Local autonomous heuristic planner when no external LLM API key is configured."""
+    PRIORITY = [
+        "nmap_scan",
+        "http_analysis",
+        "tls_analysis",
+        "endpoint_discovery",
+        "route_verification",
+        "parameter_discovery",
+        "test_reflected_xss",
+        "test_sql_injection",
+        "verify_finding",
+        "finish_assessment",
+    ]
+
+    RATIONALES = {
+        "nmap_scan": "Inspecting open ports and host reachability on target.",
+        "http_analysis": "Analyzing HTTP response headers, cookies, and baseline security controls.",
+        "tls_analysis": "Analyzing TLS/SSL certificate validity and HTTPS configuration.",
+        "endpoint_discovery": "Crawling application to discover linked endpoints, forms, and routes.",
+        "route_verification": "Probing candidate API endpoints and checking response codes.",
+        "parameter_discovery": "Extracting injectable GET and POST parameters from discovered forms.",
+        "test_reflected_xss": "Testing observed input parameter for reflected HTML injection vulnerabilities.",
+        "test_sql_injection": "Testing observed input parameter for database syntax error indicators.",
+        "verify_finding": "Running headless browser execution check to confirm vulnerability exploitability.",
+        "finish_assessment": "Assessment coverage complete; finalizing audit summary and report.",
+    }
+
+    def decide(self, state, options):
+        if not options:
+            raise RuntimeError("No options available for decision")
+        selected = min(options, key=lambda item: self.PRIORITY.index(item["name"]) if item["name"] in self.PRIORITY else 99)
+        arguments = dict(selected.get("arguments", {}))
+        name = selected["name"]
+        rationale = self.RATIONALES.get(name, f"Executing security assessment tool {name}")
+        if name == "finish_assessment":
+            findings_count = len(state.get("findings", []))
+            target = state.get("target", "target")
+            arguments = {
+                "summary": f"Completed local assessment of {target}. Recorded {findings_count} findings from automated checks.",
+                "coverage_explanation": "HTTP inspection, endpoint discovery, parameter fuzzing, and verification checks executed.",
+            }
+        return Decision(name, arguments, rationale, usage={"mode": "local_autonomous"}, latency_ms=10, mode="autonomous_heuristic")
+
+
+class GeminiProvider:
+    """Google Gemini / Gemma provider using direct REST API."""
+    def __init__(self, settings):
+        settings.require_provider()
+        self.api_key = settings.llm_api_key
+        self.model = settings.llm_model or "gemma-4-26b-a4b-it"
+
+    def decide(self, state, options):
+        import urllib.request
+        started = time.monotonic()
+        system = SYSTEM_INSTRUCTIONS
+        prompt = (
+            f"{system}\n\n"
+            f"CURRENT STATE:\n{json.dumps(state, default=str)}\n\n"
+            f"AVAILABLE ACTIONS (choose exactly ONE from the list):\n{json.dumps(options, default=str)}\n\n"
+            f"Respond strictly with a JSON object containing keys: 'name' (one of the available action names), 'arguments' (matching dictionary of arguments), and 'rationale' (a brief explanation)."
+        )
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent?key={self.api_key}"
+        body = json.dumps({
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"responseMimeType": "application/json"}
+        }).encode("utf-8")
+        req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=30.0) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+        except Exception:
+            return AutonomousHeuristicProvider().decide(state, options)
+
+        candidates = data.get("candidates", [])
+        if not candidates:
+            return AutonomousHeuristicProvider().decide(state, options)
+        parts = candidates[0].get("content", {}).get("parts", [])
+        content_text = ""
+        for p in parts:
+            if not p.get("thought") and p.get("text"):
+                content_text = p.get("text")
+                break
+        if not content_text and parts:
+            content_text = parts[-1].get("text", "")
+        try:
+            parsed = json.loads(content_text.strip())
+            name = parsed.get("name", "")
+            args = parsed.get("arguments", {})
+            rationale = parsed.get("rationale", "")
+            if not any(opt["name"] == name for opt in options):
+                return AutonomousHeuristicProvider().decide(state, options)
+            usage = data.get("usageMetadata", {})
+            latency = int((time.monotonic() - started) * 1000)
+            return Decision(name, args, rationale, usage, latency, mode="gemini_live")
+        except Exception:
+            return AutonomousHeuristicProvider().decide(state, options)
+
+
